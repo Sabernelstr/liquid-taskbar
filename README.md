@@ -1,40 +1,49 @@
 # Liquid glass taskbar, Windows 11 style
 
-A floating taskbar in liquid glass, Windows 11 style, built by Daniel Fuster.
+A floating taskbar poured in liquid glass, built by Daniel Fuster.
 Original component inspired by the magnetic dock format, not a copy of any existing post.
 
 **Live demo:** https://liquid-taskbar.vercel.app
 
 ## Preview
 
-![Desktop light](submission/media/01-desktop-light.webp)
+![Desktop dark](submission/media/01-desktop-dark.webp)
 
 ![Start menu](submission/media/02-start-menu.webp)
 
-![Desktop dark](submission/media/03-desktop-dark.webp)
+![Desktop light](submission/media/03-desktop-light.webp)
 
 ![Taskbar zoom](submission/media/04-taskbar-zoom.webp)
 
-Open the live demo above to try the taskbar, Start menu, tray, calendar and
-snap layouts.
+## What changed in v2
+
+Saucepin moderation called v1 low quality: generic outline icons, flat palette,
+default font, frosted glass. This version is a new identity, not a tweak.
+
+- True liquid glass: SVG `feTurbulence` plus `feDisplacementMap` referenced from
+  `backdrop-filter`, so the wallpaper bends at the bar edges. Specular top
+  highlight, chromatic edge, cursor glow inside the glass, low blur so it
+  stays clear instead of frosty. Phones fall back to blur plus saturation.
+- Custom filled app icons: twelve hand drawn SVG glyphs on gradient gloss
+  tiles. No outline icon font for apps, zero image files.
+- Fluid indicator: one blob travels to the active app and stretches with
+  distance travelled, then settles.
+- New stage: sculptural aurora ribbons with sharp colour edges behind the
+  glass, Inter Tight display type with an Instrument Serif italic accent,
+  dark first with a porcelain light theme.
+- Glass lab controls: magnification, blur and refraction sliders, accent,
+  wallpaper, position, theme, copy React code, copy prompt.
 
 ## Features
 
-- Floating centre glass taskbar with spring magnetic magnification on pinned apps
-  (hover on desktop, touch drag on phones, capped on small screens so tiles lift
-  instead of overlapping neighbours)
-- Liquid pill indicator on the active app, running dots, window preview thumbnails
-- Start orb and glass Start menu with pinned apps, recommended files and live search
-- Search pill with a flyout that filters apps as you type
-- Separate glass system tray: quick settings toggles, volume, battery, and a clock
-  that opens a calendar flyout with today highlighted
-- Right click (or long press) context menus with pin and unpin, taskbar top or bottom
-- Demo window with working snap layouts: full, halves, quarters and thirds
-- Controls for magnification strength, glass blur (0 to 48px, drives every glass
-  surface), accent colour, wallpaper scene, position and light or dark theme
-- Copy React code and copy prompt buttons in the demo
-- Full keyboard navigation, visible focus rings, aria labels, reduced motion support
-- Fully responsive from 320px phones to desktop, zero image files in the component
+- Magnetic magnification, hover on desktop, touch drag on phones capped so
+  tiles lift instead of overlapping
+- Start orb and glass Start menu, live search, recommended files
+- Separate tray pill: quick settings, volume, battery, clock, calendar
+- Right click or long press menus, pin and unpin, top or bottom placement
+- Window previews, demo window with snap layouts
+- Keyboard arrows, Escape, focus rings, aria labels, reduced motion
+- Responsive 320px to desktop, tested 62/62 including Android widths
 
 ## Run locally
 
@@ -43,27 +52,14 @@ npm install
 npm run dev      # http://127.0.0.1:5178
 npm run build
 npm run preview  # http://127.0.0.1:4178
+node test.mjs    # against the preview server
 ```
 
-## What is inside
+## Inside
 
-- `src/LiquidTaskbar.jsx` the reusable component
-- `src/taskbar.css` all taskbar styles; glass uses backdrop blur plus saturation,
-  props drive accent colour, blur, magnification, position and theme
-- `src/App.jsx` the demo stage with wallpaper scenes, snap layouts and controls
-- `submission/` the Saucepin submission pack: a single self contained `index.html`
-  live component (inline CSS, JavaScript and SVG icons, no build step), the
-  `SKILL.md` recipe, paste ready post copy and media
-
-## Saucepin
-
-Built for Saucepin as a Code / Component post: "Liquid glass taskbar, Windows 11
-style", with the live demo above, the standalone component in
-`submission/index.html` and the recipe in `submission/SKILL.md`.
-See `submission/PASTE-READY.md` for the full submission fields.
-
-## Notes
-
-- Lucide icons in the React demo, inline SVG in the standalone component
-- Android note: glass opacity stays low and the wallpaper keeps sharp detail behind
-  the bar, so backdrop blur changes are clearly visible on phone GPUs
+- `src/LiquidTaskbar.jsx` the reusable component, refraction filter included
+- `src/icons.jsx` the twelve custom app icons and Start orb
+- `src/taskbar.css` glass recipe, specular and chromatic edges, fluid pill
+- `src/App.jsx` demo stage, aurora wallpaper, snap layouts, glass lab
+- `submission/` Saucepin pack: single file `index.html` live component,
+  `SKILL.md` recipe, paste ready copy and media

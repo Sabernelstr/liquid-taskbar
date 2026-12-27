@@ -14,13 +14,13 @@ Component
 
 ## What did you make?
 
-I built a liquid glass taskbar in Windows 11 style, one floating piece of glass.
+I rebuilt the taskbar as one piece of liquid glass, Windows 11 style. Not frosted glass. Liquid.
 
-Move your cursor across the pinned apps and they magnify magnetically. The active app sits on a glowing liquid pill. Hover a running app and its window preview floats up.
+The wallpaper bends at the edges of the bar. That is an SVG displacement filter inside backdrop filter, with a specular highlight and a faint chromatic edge, so colour refracts instead of just blurring. Move your cursor across the pinned apps and they magnify magnetically. A single liquid indicator travels to the active app and stretches with the distance. Hover a running app and its window preview floats up.
 
-Start opens a glass menu with pinned apps and recommended files. Search filters apps as you type. The tray is its own glass pill with quick settings toggles, and the clock opens a calendar with today highlighted. Right click the bar or any app for a context menu with pin and unpin.
+Every app icon is custom drawn. Filled gradient tiles with gloss, twelve of them, zero image files. Start opens a glass menu with pinned apps and recommended files. Search filters as you type. The tray is its own glass pill with quick settings, and the clock opens a calendar. Right click or long press for pin and unpin.
 
-The live demo adds snap layouts, wallpaper scenes, accent colours, glass controls and light or dark themes. Full keyboard support, visible focus rings and reduced motion support are built in. The shared component is one self contained HTML file with inline CSS, JavaScript and SVG icons. No build step and no image files.
+Tune magnification, blur and refraction live in the glass lab. Snap layouts, keyboard support, reduced motion and a phone layout that keeps every icon inside the bar are built in.
 
 ## Live component name
 
@@ -58,14 +58,14 @@ https://liquid-taskbar.vercel.app
 
 ## Media upload order
 
-1. `submission/media/01-desktop-light.webp`
+1. `submission/media/01-desktop-dark.webp`
 2. `submission/media/02-start-menu.webp`
-3. `submission/media/03-desktop-dark.webp`
+3. `submission/media/03-desktop-light.webp`
 4. `submission/media/04-taskbar-zoom.webp`
 
 ## Help others use it
 
-Assets: none needed. The component uses inline SVG icons and CSS gradients.
+Assets: none needed. Custom inline SVG icons, CSS gradients, one SVG refraction filter.
 
 References: Windows 11 style taskbar behaviour, including Start, search, system tray, calendar, snap layouts and context menus.
 

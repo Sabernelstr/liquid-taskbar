@@ -1,40 +1,29 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
-  BatteryMedium, Bluetooth, CalendarDays, Camera, ChevronUp, Code2, FileText,
-  Folder, Globe, Image as ImageIcon, Mail, MessageCircle, Moon, Music2,
-  Pin, PinOff, Plane, Power, Search, Settings, Sparkles, Volume2, Wifi, X,
+  BatteryMedium, Bluetooth, ChevronUp, Code2, Folder, Moon,
+  Pin, PinOff, Plane, Power, Search, Volume2, Wifi, X,
 } from 'lucide-react';
+import { AppIcon, StartOrb } from './icons.jsx';
 
 export const APPS = [
-  { id: 'browser', name: 'Browser', Icon: Globe, tint: '#2f9be8', preview: 'Saucepin · Liquid Taskbar' },
-  { id: 'files', name: 'Files', Icon: Folder, tint: '#f5b942', preview: 'Projects · 24 items' },
-  { id: 'mail', name: 'Mail', Icon: Mail, tint: '#4f7df9', preview: 'Inbox · 3 unread' },
-  { id: 'music', name: 'Music', Icon: Music2, tint: '#e84f7a', preview: 'Focus Mix · Playing' },
-  { id: 'photos', name: 'Photos', Icon: ImageIcon, tint: '#39b58a', preview: 'Wallpapers · Bloom' },
-  { id: 'code', name: 'Code', Icon: Code2, tint: '#7c5cf0', preview: 'LiquidTaskbar.jsx' },
-  { id: 'chat', name: 'Chat', Icon: MessageCircle, tint: '#22a6c8', preview: 'Design crew · Online' },
-  { id: 'settings', name: 'Settings', Icon: Settings, tint: '#8a94a6', preview: 'Personalisation' },
+  { id: 'browser', name: 'Browser', tint: '#2f9be8', gradient: ['#37b6ff', '#0b4fd7'], preview: 'Saucepin · Liquid Taskbar' },
+  { id: 'files', name: 'Files', tint: '#f5b942', gradient: ['#ffd166', '#f08a1d'], preview: 'Projects · 24 items' },
+  { id: 'mail', name: 'Mail', tint: '#4f7df9', gradient: ['#6ea8ff', '#2b4fd8'], preview: 'Inbox · 3 unread' },
+  { id: 'music', name: 'Music', tint: '#e84f7a', gradient: ['#ff7ab6', '#b81e63'], preview: 'Focus Mix · Playing' },
+  { id: 'photos', name: 'Photos', tint: '#39b58a', gradient: ['#5ee0b8', '#0e7a5f'], preview: 'Wallpapers · Aurora' },
+  { id: 'code', name: 'Code', tint: '#7c5cf0', gradient: ['#9b7bff', '#4b2bb8'], preview: 'LiquidTaskbar.jsx' },
+  { id: 'chat', name: 'Chat', tint: '#22a6c8', gradient: ['#3fd2e8', '#0b7ea8'], preview: 'Design crew · Online' },
+  { id: 'settings', name: 'Settings', tint: '#8a94a6', gradient: ['#aebdd2', '#54657e'], preview: 'Personalisation' },
 ];
 
 const PINNED_EXTRA = [
-  { id: 'notes', name: 'Notes', Icon: FileText, tint: '#f2c94c', preview: 'Notes · Ideas' },
-  { id: 'camera', name: 'Camera', Icon: Camera, tint: '#5b8def', preview: 'Camera · Ready' },
-  { id: 'calendar', name: 'Calendar', Icon: CalendarDays, tint: '#e86a4f', preview: 'Calendar · Today' },
-  { id: 'copilot', name: 'Assistant', Icon: Sparkles, tint: '#9b5cf0', preview: 'Assistant · Ask anything' },
+  { id: 'notes', name: 'Notes', tint: '#f2c94c', gradient: ['#ffe29a', '#e8a81c'], preview: 'Notes · Ideas' },
+  { id: 'camera', name: 'Camera', tint: '#5b8def', gradient: ['#8fb4ff', '#33549e'], preview: 'Camera · Ready' },
+  { id: 'calendar', name: 'Calendar', tint: '#e86a4f', gradient: ['#ffb199', '#d63d22'], preview: 'Calendar · Today' },
+  { id: 'assistant', name: 'Assistant', tint: '#9b5cf0', gradient: ['#c99aff', '#6d28c9'], preview: 'Assistant · Ask anything' },
 ];
 
 export const ALL_APPS = [...APPS, ...PINNED_EXTRA];
-
-function StartOrb() {
-  return (
-    <svg viewBox="0 0 24 24" width="21" height="21" aria-hidden="true" className="lt-orb">
-      <path d="M3 5.2 10.6 4.1v7H3z" fill="#4cc2ff" />
-      <path d="M12 3.9 21 2.6v8.5h-9z" fill="#2f9be8" />
-      <path d="M3 12.9h7.6v7L3 18.8z" fill="#2f9be8" />
-      <path d="M12 12.9h9v8.5l-9-1.3z" fill="#4cc2ff" />
-    </svg>
-  );
-}
 
 function useClock() {
   const [now, setNow] = useState(() => new Date());
@@ -76,8 +65,9 @@ function CalendarFlyout({ now }) {
 
 export default function LiquidTaskbar({
   accent = '#2f9be8',
-  blur = 22,
-  magnification = 0.55,
+  blur = 8,
+  refraction = 48,
+  magnification = 0.65,
   position = 'bottom',
   theme = 'light',
   activeApp = 'browser',
@@ -97,6 +87,10 @@ export default function LiquidTaskbar({
   const [scales, setScales] = useState({});
   const [volume, setVolume] = useState(64);
   const [previewLeft, setPreviewLeft] = useState(null);
+  const [pill, setPill] = useState({ x: 0, w: 22, stretch: 1, visible: false });
+  const glowRef = useRef(null);
+  const displacementRef = useRef(null);
+  const pillXRef = useRef(null);
   const [menuLeft, setMenuLeft] = useState(null);
   const barRef = useRef(null);
   const itemRefs = useRef({});
@@ -149,6 +143,30 @@ export default function LiquidTaskbar({
 
   visibleRef.current = visibleApps;
 
+  useEffect(() => {
+    displacementRef.current?.setAttribute('scale', String(refraction));
+  }, [refraction]);
+
+  // Fluid indicator: one blob that travels to the active app and stretches
+  // with the distance travelled, then settles. Not a per icon underline.
+  useEffect(() => {
+    const place = () => {
+      const el = itemRefs.current[activeApp];
+      const nav = el?.closest('.lt-bar');
+      if (!el || !nav) { setPill((p) => ({ ...p, visible: false })); return; }
+      const r = el.getBoundingClientRect(); const nr = nav.getBoundingClientRect();
+      const x = r.left - nr.left + r.width / 2;
+      const prev = pillXRef.current;
+      const stretch = prev == null || reduced ? 1 : Math.min(2.6, 1 + Math.abs(x - prev) / 90);
+      pillXRef.current = x;
+      setPill({ x, w: 22, stretch, visible: true });
+      if (stretch > 1) setTimeout(() => setPill((p) => ({ ...p, stretch: 1 })), 90);
+    };
+    place();
+    window.addEventListener('resize', place);
+    return () => window.removeEventListener('resize', place);
+  }, [activeApp, pinned, reduced]);
+
   const magnifyAt = (x) => {
     // Phones: cap the swell and tighten the radius so a magnified tile
     // lifts above the bar instead of covering its neighbours.
@@ -182,11 +200,18 @@ export default function LiquidTaskbar({
       }
       if (!g.moved) return;
     }
+    const shell = barRef.current;
+    if (glowRef.current && shell) {
+      const sr = shell.getBoundingClientRect();
+      glowRef.current.style.transform = `translateX(${event.clientX - sr.left}px)`;
+      glowRef.current.style.opacity = '1';
+    }
     const nearest = magnifyAt(event.clientX);
     if (nearest) { setHoverApp(nearest.id); placePreview(nearest.id); }
   };
 
   const handleLeave = () => {
+    if (glowRef.current) glowRef.current.style.opacity = '0';
     targetsRef.current = Object.fromEntries(visibleRef.current.map((a) => [a.id, 1]));
     setHoverApp(null);
     startSpringRef.current();
@@ -307,6 +332,16 @@ export default function LiquidTaskbar({
         onKeyDown={onBarKeyDown}
         onContextMenu={(e) => { e.preventDefault(); setMenuApp(null); setOpen('context'); placeMenu(null); }}
       >
+        <svg className="lt-filter-defs" aria-hidden="true" focusable="false">
+          <defs>
+            <filter id="lt-liquid" x="-20%" y="-20%" width="140%" height="140%" colorInterpolationFilters="sRGB">
+              <feTurbulence type="fractalNoise" baseFrequency="0.009 0.014" numOctaves="2" seed="7" result="noise" />
+              <feGaussianBlur in="noise" stdDeviation="2.2" result="soft" />
+              <feDisplacementMap ref={displacementRef} in="SourceGraphic" in2="soft" scale={refraction} xChannelSelector="R" yChannelSelector="G" />
+            </filter>
+          </defs>
+        </svg>
+        <span ref={glowRef} className="lt-glow" aria-hidden="true" />
         {/* Flyouts */}
         {open === 'start' && (
           <div className="lt-flyout lt-start" role="dialog" aria-label="Start menu">
@@ -324,7 +359,7 @@ export default function LiquidTaskbar({
               {searchResults.slice(0, 12).map((app) => (
                 <div key={app.id} className="lt-start-cell">
                   <button type="button" className="lt-start-app" onClick={() => launch(app)}>
-                    <span className="lt-start-tile" style={{ '--tint': app.tint }}><app.Icon size={21} strokeWidth={1.9} /></span>
+                    <AppIcon app={app} className="lt-start-tile" />
                     <small>{app.name}</small>
                   </button>
                   {APPS.some((a) => a.id === app.id) && (
@@ -382,7 +417,7 @@ export default function LiquidTaskbar({
               {searchResults.length === 0 && <p className="lt-empty">No apps match “{query}”.</p>}
               {searchResults.map((app) => (
                 <button key={app.id} type="button" role="option" aria-selected="false" onClick={() => launch(app)}>
-                  <span className="lt-start-tile small" style={{ '--tint': app.tint }}><app.Icon size={16} strokeWidth={1.9} /></span>
+                  <AppIcon app={app} className="lt-start-tile small" />
                   <span><strong>{app.name}</strong><small>App</small></span>
                 </button>
               ))}
@@ -460,15 +495,15 @@ export default function LiquidTaskbar({
         {hovered && runningApps.includes(hovered.id) && !open && !menuApp && (
           <div className="lt-preview" aria-hidden="true" style={previewLeft ? { left: previewLeft } : undefined}>
             <div className="lt-preview-head">
-              <hovered.Icon size={13} style={{ color: hovered.tint }} />
+              <AppIcon app={hovered} className="lt-preview-icon" />
               <span>{hovered.preview}</span>
               <X size={12} />
             </div>
             <div className="lt-preview-body" style={{ '--tint': hovered.tint }}>
               <span className="lt-preview-blob" />
-              <span className="lt-preview-line wide" />
-              <span className="lt-preview-line" />
-              <span className="lt-preview-line short" />
+              <AppIcon app={hovered} className="lt-preview-hero" />
+              <strong>{hovered.name}</strong>
+              <small>{hovered.preview}</small>
             </div>
           </div>
         )}
@@ -515,14 +550,21 @@ export default function LiquidTaskbar({
               >
                 <span
                   className="lt-app-icon"
-                  style={{ transform: `scale(${scale.toFixed(3)}) translateY(${(-(scale - 1) * 22).toFixed(1)}px)` }}
+                  style={{ transform: `scale(${scale.toFixed(3)}) translateY(${(-(scale - 1) * 24).toFixed(1)}px)` }}
                 >
-                  <app.Icon size={22} strokeWidth={1.85} aria-hidden="true" />
+                  <AppIcon app={app} />
                 </span>
-                {isRunning && <span className={isActive ? 'lt-pill is-active' : 'lt-pill'} aria-hidden="true" />}
+                {isRunning && !isActive && <span className="lt-dot" aria-hidden="true" />}
               </button>
             );
           })}
+          <span
+            className="lt-fluid-pill" aria-hidden="true"
+            style={{
+              left: pill.x, width: pill.w, opacity: pill.visible ? 1 : 0,
+              transform: `translateX(-50%) scaleX(${pill.stretch})`,
+            }}
+          />
         </nav>
 
         {/* System tray */}

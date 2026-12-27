@@ -1,6 +1,6 @@
 ---
 name: liquid-glass-taskbar-windows-11-style
-description: Build a liquid glass floating taskbar in Windows 11 style with magnetic app magnification, Start and search flyouts, quick settings, calendar, context menus, keyboard support and reduced motion handling.
+description: Build a liquid glass floating taskbar in Windows 11 style with true SVG refraction in backdrop filter, custom filled app icons, magnetic magnification, a travelling fluid indicator, Start and search flyouts, quick settings, calendar, context menus, keyboard support and reduced motion handling.
 ---
 
 # Liquid Glass Taskbar, Windows 11 Style
@@ -25,18 +25,42 @@ Include:
 10. Right click menus for the bar and for individual apps, including pin and unpin.
 11. Optional top or bottom placement.
 
-## Glass recipe
+## Glass recipe: liquid, not frost
 
-Use layered translucency rather than flat opacity:
+Frosted glass is blur plus white opacity. Liquid glass bends what is behind it.
 
-- Background: a soft white gradient over a translucent white or dark surface.
-- Backdrop filter: blur around 22px with saturation around 1.7.
-- Border: one translucent light stroke.
-- Shadows: a deep soft outer shadow, an inset top highlight and a faint inset bottom edge.
-- Flyouts: stronger blur and a more opaque surface than the bar.
-- Corner radius: about 22px for the bar and 20px for flyouts.
+1. Define an SVG filter once: `feTurbulence` fractal noise, baseFrequency about
+   0.009 by 0.014, two octaves, softened with `feGaussianBlur`, feeding
+   `feDisplacementMap` with scale around 48. Expose the scale as a prop or
+   slider so refraction strength is tunable.
+2. Reference it from backdrop filter on desktop widths:
+   `backdrop-filter: blur(4px) url(#liquid) saturate(1.9) brightness(1.07)`.
+   Keep blur low. High blur is what makes glass read as frost.
+3. Phones and small widths fall back to `blur(8px) saturate(1.7)`. Displacement
+   over a full bar is expensive on low end Android GPUs and blur alone still
+   reads clearly there.
+4. Specular highlight: a pseudo element with a radial sheen at the top left and
+   a diagonal light band. Pointer events none, children above it.
+5. Chromatic edge: inset shadows, pink from the left, cyan from the right, plus
+   a bright inset top line. Subtle. It should feel like light splitting, not
+   look like a rainbow border.
+6. Cursor glow: a soft accent radial that follows the pointer inside the bar.
+7. Wallpaper matters: sculptural ribbons or shapes with sharp colour edges
+   crossing behind the bar. Refraction is invisible over a soft gradient.
+8. Corner radius about 26px for the bar, 20px flyouts. Deep soft outer shadow.
 
-Show the component over a colourful wallpaper or gradient scene. Liquid glass only reads when colour moves behind it. Test light and dark themes.
+## Icons
+
+Draw filled app icons, not outline glyphs on tinted squares. Each app gets a
+gradient tile, a hand drawn white or duotone glyph, a gloss overlay and an
+inner bottom shadow. Twelve icons, one geometry language, zero image files.
+Outline icon fonts read as low effort at taskbar size.
+
+## Fluid indicator
+
+One blob under the active app, not a per icon underline. Measure the active
+icon centre relative to the bar, transition left with a spring easing, and
+stretch scaleX with distance travelled before settling back to one.
 
 ## Magnetic motion
 
@@ -60,9 +84,9 @@ Respect `prefers-reduced-motion`. When reduced motion is requested, remove magni
 
 ## Visual quality bar
 
-- Use one icon family and one stroke weight.
-- Give each app a restrained tint. Colour supports recognition, it should not turn the bar into a rainbow.
-- Keep labels short and typography close to a desktop system font.
+- Filled gradient icon tiles with gloss. No outline icon font for apps.
+- Premium type: a tight grotesque for UI, one serif italic accent word in display type. Default system font everywhere reads unfinished.
+- Dark sculptural stage first, porcelain light theme as its sibling. Sharp wallpaper edges behind glass so refraction shows.
 - Check the bar at desktop and mobile widths. On small screens, hide secondary tray controls before shrinking tap targets into uselessness.
 - Inspect screenshots at full size. Fix clipped previews, uneven alignment, weak contrast and any icon that reads as a different object.
 
@@ -71,6 +95,7 @@ Respect `prefers-reduced-motion`. When reduced motion is requested, remove magni
 Before calling it done, verify:
 
 1. The file opens standalone with no build step and no image assets.
+1b. Computed backdrop filter on desktop contains the SVG filter url, and the refraction control changes the displacement scale.
 2. Hover magnification reaches a clearly visible scale.
 3. Start shows the full pinned grid.
 4. Searching for part of an app name returns only matching apps.

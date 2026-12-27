@@ -1,23 +1,25 @@
 import { useMemo, useState } from 'react';
 import {
-  Check, Code2, Copy, Minus, Moon, Sparkles, Square, Sun, X,
+  Check, Code2, Copy, Minus, Moon, Square, Sun, X,
 } from 'lucide-react';
 import LiquidTaskbar, { APPS, ALL_APPS } from './LiquidTaskbar.jsx';
+import { AppIcon } from './icons.jsx';
 import componentCode from './LiquidTaskbar.jsx?raw';
 import taskbarCss from './taskbar.css?raw';
+import iconsCode from './icons.jsx?raw';
 
 const ACCENTS = [
-  { name: 'Windows blue', value: '#2f9be8' },
+  { name: 'Cobalt', value: '#2f9be8' },
   { name: 'Saucepin orange', value: '#ff6a2c' },
-  { name: 'Violet', value: '#7c5cf0' },
-  { name: 'Teal', value: '#12a594' },
-  { name: 'Rose', value: '#e84f7a' },
+  { name: 'Ultraviolet', value: '#8b5cf6' },
+  { name: 'Lagoon', value: '#14c8b4' },
+  { name: 'Coral', value: '#ff5a76' },
 ];
 
 const SCENES = [
-  { id: 'bloom', name: 'Bloom' },
-  { id: 'sunset', name: 'Sunset' },
-  { id: 'forest', name: 'Forest' },
+  { id: 'aurora', name: 'Aurora' },
+  { id: 'ember', name: 'Ember' },
+  { id: 'meadow', name: 'Meadow' },
 ];
 
 const SNAP_LAYOUTS = [
@@ -28,21 +30,22 @@ const SNAP_LAYOUTS = [
   { id: 'thirds', name: 'Thirds', cells: [[0, 0, 33.3, 100], [33.3, 0, 33.4, 100], [66.7, 0, 33.3, 100]] },
 ];
 
-const PROMPT = `Build a liquid glass taskbar in Windows 11 style, as one React component with Lucide icons and no image assets.
+const PROMPT = `Build a liquid glass taskbar in Windows 11 style, as one React component with custom filled SVG app icons and no image assets.
 
-Floating centre glass bar with backdrop blur and saturation, a four pane Start orb, a search pill, and pinned apps that magnify magnetically as the cursor passes, eased with a spring loop in requestAnimationFrame. Running apps get a dot, the active app gets a liquid pill indicator in the accent colour. Hovering a running app shows a window preview thumbnail.
+True liquid glass, not frost: an SVG feTurbulence plus feDisplacementMap filter referenced from backdrop-filter so the wallpaper bends at the edges of the bar, a specular top highlight, a faint chromatic edge, and a cursor glow that travels inside the glass. Keep blur low so it stays clear. On touch devices fall back to blur plus saturation.
 
-Start opens a glass flyout with search, a pinned grid, recommended files and a user footer. Search opens its own flyout that filters apps live. The system tray is a separate glass pill with quick settings toggles, a volume slider, battery, and a clock that opens a calendar flyout with today highlighted. Right clicking the bar or an app opens a glass context menu with pin and unpin.
+Floating centre bar, four pane Start orb, search pill, pinned apps on gradient tiles that magnify magnetically with a spring loop. One fluid indicator blob travels to the active app and stretches with distance. Hovering a running app shows a window preview.
 
-Add snap layouts: hovering the maximise button of a demo window shows layout thumbnails, clicking one animates the window into that zone. Full keyboard support with arrow keys across the bar, Escape closes flyouts, visible focus rings, aria labels everywhere, and prefers reduced motion respected. Props for accent colour, glass blur, magnification strength, top or bottom position, and light or dark theme. Show it over colourful wallpaper scenes so the glass refraction actually reads.`;
+Start flyout with search, pinned grid, recommended files, user footer. Search flyout filters live. Separate tray pill with quick settings, volume, battery, clock and calendar. Right click or long press menus with pin and unpin. Snap layouts on a demo window. Keyboard arrows, Escape, focus rings, aria labels, reduced motion. Props: accent, blur, refraction strength, magnification, position, theme. Show it over a sculptural wallpaper with sharp colour ribbons so the refraction reads.`;
 
 export default function App() {
   const [accent, setAccent] = useState(ACCENTS[0].value);
-  const [blur, setBlur] = useState(22);
-  const [magnification, setMagnification] = useState(0.55);
+  const [blur, setBlur] = useState(8);
+  const [refraction, setRefraction] = useState(48);
+  const [magnification, setMagnification] = useState(0.65);
   const [position, setPosition] = useState('bottom');
-  const [theme, setTheme] = useState('light');
-  const [scene, setScene] = useState('bloom');
+  const [theme, setTheme] = useState('dark');
+  const [scene, setScene] = useState('aurora');
   const [activeApp, setActiveApp] = useState('browser');
   const [running, setRunning] = useState(['browser', 'code', 'music']);
   const [snap, setSnap] = useState('full');
@@ -86,25 +89,53 @@ export default function App() {
     }
   };
 
-  const codeBundle = `// LiquidTaskbar.jsx\n${componentCode}\n\n/* taskbar.css */\n${taskbarCss}`;
+  const codeBundle = `// LiquidTaskbar.jsx\n${componentCode}\n\n// icons.jsx\n${iconsCode}\n\n/* taskbar.css */\n${taskbarCss}`;
 
   return (
     <>
     <main className={`stage scene-${scene} theme-${theme} pos-${position}`} style={{ '--accent': accent, '--glass-blur': `${blur}px` }}>
       <div className="wallpaper" aria-hidden="true">
-        <span className="blob blob-a" /><span className="blob blob-b" />
-        <span className="blob blob-c" /><span className="blob blob-d" />
-        <span className="pattern" /><span className="grain" />
+        <svg className="ribbons" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice">
+          <defs>
+            <linearGradient id="rib-a" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" className="rib-a1" /><stop offset="1" className="rib-a2" />
+            </linearGradient>
+            <linearGradient id="rib-b" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" className="rib-b1" /><stop offset="1" className="rib-b2" />
+            </linearGradient>
+            <linearGradient id="rib-c" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0" className="rib-c1" /><stop offset="1" className="rib-c2" />
+            </linearGradient>
+          </defs>
+          <path className="ribbon ribbon-a" fill="url(#rib-a)" d="M-120 640 C 260 420, 420 760, 760 600 C 1080 450, 1240 640, 1580 470 L1580 980 L-120 980 Z" />
+          <path className="ribbon ribbon-b" fill="url(#rib-b)" d="M-120 760 C 320 560, 560 860, 920 700 C 1180 585, 1360 720, 1580 620 L1580 980 L-120 980 Z" />
+          <path className="ribbon ribbon-c" fill="url(#rib-c)" d="M860 -80 C 980 220, 760 360, 900 560 C 1020 735, 1280 700, 1440 820 L1580 980 L1580 -80 Z" />
+          <path className="contour" d="M-60 600 C 300 400, 460 720, 800 560 C 1100 420, 1260 600, 1520 440" />
+          <path className="contour" d="M-60 690 C 340 500, 580 810, 940 650 C 1200 535, 1380 670, 1520 580" />
+          <path className="contour" d="M820 -60 C 940 230, 720 370, 860 570 C 980 745, 1250 715, 1420 850" />
+        </svg>
+        <span className="grain" />
       </div>
 
+      <header className="topbar">
+        <span className="brand"><span className="brand-mark">DF</span> Daniel Fuster</span>
+        <span className="topbar-meta">Liquid glass · Windows 11 style</span>
+        <a className="topbar-link" href="https://github.com/Sabernelstr/liquid-taskbar" target="_blank" rel="noreferrer">GitHub</a>
+      </header>
+
       <header className="hero">
-        <p className="eyebrow"><Sparkles size={14} aria-hidden="true" /> Saucepin build · React · Lucide · No image files</p>
-        <h1>Liquid glass taskbar,<br /><em>Windows 11 style.</em></h1>
+        <p className="eyebrow">Component 01 · Refraction, not frost</p>
+        <h1>The taskbar,<br /><em>poured</em> in glass.</h1>
         <p className="lede">
-          Magnetic magnification, Start, search, quick settings, calendar, window previews and snap layouts.
-          Every surface is real glass over the wallpaper.
+          A floating bar that bends the wallpaper at its edges. Magnetic apps,
+          a travelling liquid indicator, Start, search, tray and snap layouts,
+          all in one component.
         </p>
-        <p className="status" role="status" aria-live="polite">{status}</p>
+        <div className="hero-stats" aria-hidden="true">
+          <span><strong>12</strong> custom icons</span>
+          <span><strong>1</strong> component</span>
+          <span><strong>0</strong> image files</span>
+        </div>
       </header>
 
       {/* Demo window with snap layouts */}
@@ -112,7 +143,7 @@ export default function App() {
       <section className={`window snap-${snap}`} aria-label={`${active.name} window`}>
         <div className="window-bar">
           <span className="window-title">
-            <active.Icon size={15} style={{ color: active.tint }} aria-hidden="true" />
+            <AppIcon app={active} className="window-icon" />
             {active.preview}
           </span>
           <div className="window-controls">
@@ -160,17 +191,22 @@ export default function App() {
         </div>
         <div className="window-body">
           <div className="window-side" aria-hidden="true">
-            <span className="side-dot is-on" /><span className="side-dot" /><span className="side-dot" />
-            <span className="side-line" /><span className="side-line short" />
+            {['Overview', 'Pinned', 'Recent', 'Settings'].map((label, i) => (
+              <span key={label} className={i === 0 ? 'side-item is-on' : 'side-item'}>{label}</span>
+            ))}
           </div>
           <div className="window-main">
+            <AppIcon app={active} className="window-hero-icon" />
             <h2>{active.name}</h2>
+            <p className="window-preview-label">{active.preview}</p>
             <p>
               This window is live. Launch apps from the taskbar and it changes.
-              Tap or hover the maximise button and pick a snap layout to resize it.
+              Hover the maximise button and pick a snap layout to resize it.
             </p>
             <div className="window-cards" aria-hidden="true">
-              <span style={{ '--tint': active.tint }} /><span /><span />
+              <span><strong>Start</strong><small>12 pinned apps</small></span>
+              <span><strong>Search</strong><small>Filters as you type</small></span>
+              <span><strong>Snap</strong><small>Five layouts</small></span>
             </div>
           </div>
         </div>
@@ -184,7 +220,7 @@ export default function App() {
           aria-expanded={controlsOpen}
           onClick={() => setControlsOpen((o) => !o)}
         >
-          <span><Code2 size={15} aria-hidden="true" /> Tune the glass</span>
+          <span><Code2 size={15} aria-hidden="true" /> Glass lab</span>
           <span aria-hidden="true">{controlsOpen ? '−' : '+'}</span>
         </button>
         {controlsOpen && (
@@ -203,6 +239,14 @@ export default function App() {
                 type="range" min="0" max="48" step="1" value={blur}
                 onChange={(e) => { setBlur(Number(e.target.value)); setStatus('Glass blur updated on every glass surface.'); }}
                 aria-label="Glass blur"
+              />
+            </label>
+            <label>
+              <span>Refraction <output>{refraction}</output></span>
+              <input
+                type="range" min="0" max="80" step="1" value={refraction}
+                onChange={(e) => { setRefraction(Number(e.target.value)); setStatus('Refraction updated. Watch the wallpaper bend at the edge of the bar.'); }}
+                aria-label="Refraction strength"
               />
             </label>
             <div className="control-group">
@@ -260,14 +304,11 @@ export default function App() {
                 {copied === 'prompt' ? 'Copied' : 'Copy prompt'}
               </button>
             </div>
-            <p className="controls-note">
-              Keyboard: Tab to the bar, arrows move, Enter launches, Escape closes flyouts.
-            </p>
+            <p className="status controls-note" role="status" aria-live="polite">{status}</p>
           </div>
         )}
       </aside>
 
-      <footer className="credit">Liquid Taskbar · by Daniel Fuster</footer>
     </main>
 
       {/* Outside .stage on purpose: no overflow/filter ancestor between
@@ -276,6 +317,7 @@ export default function App() {
       <LiquidTaskbar
         accent={accent}
         blur={blur}
+        refraction={refraction}
         magnification={magnification}
         position={position}
         theme={theme}
