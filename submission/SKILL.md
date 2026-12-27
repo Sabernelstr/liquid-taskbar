@@ -104,6 +104,7 @@ Before calling it done, verify:
 7. Right click menus open and pin or unpin works.
 8. Keyboard arrows and Escape work.
 9. There are no console errors.
+10. For Saucepin, the live component file stays under the 100,000 character limit. Ship the nav bar only in that file, with minified CSS and JavaScript and no embedded font data. Keep demo page extras like glass labs, snap windows and hero sections in the separate live demo, not in the component file.
 
 
 ## Touch and responsive rules
