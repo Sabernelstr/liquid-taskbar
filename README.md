@@ -8,8 +8,16 @@ Original component inspired by the magnetic dock format, not a copy of any exist
 ## Preview
 
 Open the live demo above to try the taskbar, Start menu, tray, calendar and
-snap layouts. Screenshot media for the Saucepin post is kept with the
-submission pack locally and is not included in this text only snapshot.
+snap layouts. 
+
+![Desktop in light mode](submission/media/01-desktop-light.webp)
+
+![Start menu](submission/media/02-start-menu.webp)
+
+![Desktop in dark mode](submission/media/03-desktop-dark.webp)
+
+![Taskbar close-up](submission/media/04-taskbar-zoom.webp)
+
 
 ## Features
 
