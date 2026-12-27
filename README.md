@@ -7,17 +7,16 @@ Original component inspired by the magnetic dock format, not a copy of any exist
 
 ## Preview
 
-Open the live demo above to try the taskbar, Start menu, tray, calendar and
-snap layouts. 
-
-![Desktop in light mode](submission/media/01-desktop-light.webp)
+![Desktop light](submission/media/01-desktop-light.webp)
 
 ![Start menu](submission/media/02-start-menu.webp)
 
-![Desktop in dark mode](submission/media/03-desktop-dark.webp)
+![Desktop dark](submission/media/03-desktop-dark.webp)
 
-![Taskbar close-up](submission/media/04-taskbar-zoom.webp)
+![Taskbar zoom](submission/media/04-taskbar-zoom.webp)
 
+Open the live demo above to try the taskbar, Start menu, tray, calendar and
+snap layouts.
 
 ## Features
 
